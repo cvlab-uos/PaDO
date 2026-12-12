@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PaDO: Bridging Sparse Detection and Dense Occupancy for 3D Panoptic Driving Scene Understanding</title>
+  <meta name="description" content="PaDO couples sparse 3D detection and dense semantic occupancy to predict camera-based 3D panoptic occupancy. AAAI 2027.">
+  <meta name="keywords" content="PaDO, panoptic occupancy, 3D occupancy prediction, 3D object detection, autonomous driving, Occ3D-nuScenes, RayPQ">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PaDO: Bridging Sparse Detection and Dense Occupancy for 3D Panoptic Driving Scene Understanding">
+  <meta property="og:description" content="Camera-based 3D panoptic occupancy prediction via detection–occupancy interaction. 21.8 RayPQ on Occ3D-nuScenes at 24 epochs. AAAI 2027.">
+  <meta property="og:url" content="https://cvlab-uos.github.io/PaDO/">
+  <meta property="og:image" content="https://cvlab-uos.github.io/PaDO/static/videos/demo_poster.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="icon" href="./static/images/favicon.svg">
+</head>
+<body>
+<!-- Icons: Font Awesome Free 5 by @fontawesome - https://fontawesome.com - License: CC BY 4.0 -->
+<!-- arXiv icon: Academicons by James Walsh - https://jpswalsh.github.io/academicons/ - License: SIL OFL 1.1 -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-pdf" viewBox="0 0 384 512"><path d="M181.9 256.1c-5-16-4.9-46.9-2-46.9 8.4 0 7.6 36.9 2 46.9zm-1.7 47.2c-7.7 20.2-17.3 43.3-28.4 62.7 18.3-7 39-17.2 62.9-21.9-12.7-9.6-24.9-23.4-34.5-40.8zM86.1 428.1c0 .8 13.2-5.4 34.9-40.2-6.7 6.3-29.1 24.5-34.9 40.2zM248 160h136v328c0 13.3-10.7 24-24 24H24c-13.3 0-24-10.7-24-24V24C0 10.7 10.7 0 24 0h200v136c0 13.2 10.8 24 24 24zm-8 171.8c-20-12.2-33.3-29-42.7-53.8 4.5-18.5 11.6-46.6 6.2-64.2-4.7-29.4-42.4-26.5-47.8-6.8-5 18.3-.4 44.1 8.1 77-11.6 27.6-28.7 64.6-40.8 85.8-.1 0-.1.1-.2.1-27.1 13.9-73.6 44.5-54.5 68 5.6 6.9 16 10 21.5 10 17.9 0 35.7-18 61.1-61.8 25.8-8.5 54.1-19.1 79-23.2 21.7 11.8 47.1 19.5 64 19.5 29.2 0 31.2-32 19.7-43.4-13.9-13.6-54.3-9.7-73.6-7.2zM377 105L279 7c-4.5-4.5-10.6-7-17-7h-6v128h128v-6.1c0-6.3-2.5-12.4-7-16.9zm-74.1 255.3c4.1-2.7-2.5-11.9-42.8-9 37.1 15.8 42.8 9 42.8 9z"/></symbol>
+  <symbol id="i-github" viewBox="0 0 496 512"><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 512 512"><path d="M239.1 6.3l-208 78c-18.7 7-31.1 25-31.1 45v225.1c0 18.2 10.3 34.8 26.5 42.9l208 104c13.5 6.8 29.4 6.8 42.9 0l208-104c16.3-8.1 26.5-24.8 26.5-42.9V129.3c0-20-12.4-37.9-31.1-44.9l-208-78C262 2.2 250 2.2 239.1 6.3zM256 68.4l192 72v1.1l-192 78-192-78v-1.1l192-72zm32 356V275.5l160-65v133.9l-160 80z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 448 512"><path d="M320 448v40c0 13.255-10.745 24-24 24H24c-13.255 0-24-10.745-24-24V120c0-13.255 10.745-24 24-24h72v296c0 30.879 25.121 56 56 56h168zm0-344V0H152c-13.255 0-24 10.745-24 24v368c0 13.255 10.745 24 24 24h272c13.255 0 24-10.745 24-24V128H344c-13.2 0-24-10.8-24-24zm120.971-31.029L375.029 7.029A24 24 0 0 0 358.059 0H352v96h96v-6.059a24 24 0 0 0-7.029-16.97z"/></symbol>
+  <symbol id="i-arxiv" viewBox="0 0 448 512"><g transform="matrix(1.5499998,0,0,-1.5499998,-123.19936,553.59966)"><path d="m 119.65,351.996 c -5.84961,0.13477 -11.1943,-3.29883 -13.502,-8.67578 -2.19629,-5.27051 -0.61914,-8.9668 4.19727,-15.8652 7.05469,-10.3799 78.8242,-96.5625 78.8242,-96.5625 l -15.8828,-14.8633 c -13.3809,-13.3779 -13.9561,-31.333 -1.50977,-43.7754 l 18.4922,-17.6133 -51.5977,-63.377 c -4.00586,-4.26758 -6.48535,-11.7559 -4.24805,-17.1309 2.27832,-5.53613 7.69727,-9.12891 13.6836,-9.07031 3.83398,0.0957 7.43262,1.87402 9.83789,4.86133 l 61.3691,57.0566 94.5762,-90.0703 c 3.19434,-3.08398 7.44336,-4.83984 11.8828,-4.91016 1.60449,0.0039 3.19824,0.245117 4.73242,0.714844 5.7793,1.80566 10.249,6.41797 11.8711,12.252 1.2998,5.47363 -0.27637,11.2334 -4.18164,15.2832 l -83.0859,100.011996 14.8789,13.834 c 11.0957,10.0029 11.1543,27.3906 0.12695,37.4688 l -16.2949,15.6309 56.2559,66.4434 0.0742,0.0859 0.0664,0.0899 c 5.02734,6.53125 7.43164,11.5615 4.83984,17.9395 -3.13379,5.96875 -8.69727,10.29 -15.2559,11.8516 -0.67676,0.0908 -1.35938,0.13574 -2.04297,0.13671 l -0.004,-0.0117 c -4.42871,-0.27051 -8.61035,-2.13086 -11.7754,-5.24023 l -0.13086,-0.10743 -0.12304,-0.11132 -65.207,-59.127 -89.8965,86.2402 c 0,0 -5.33398,6.47754 -10.9707,6.61133 z m 178.104,-33.041 c 0.47852,-0.002 0.95703,-0.0332 1.43164,-0.0957 4.84277,-1.33301 8.95605,-4.54004 11.4316,-8.91016 1.44922,-3.5625 1.00293,-6.45703 -4.19727,-13.2148 l -56.0586,-66.2188 -26.375,25.3027 64.9551,58.9062 c 2.33887,2.41504 5.46484,3.91113 8.8125,4.2168 v 0.0137 z M 192.436,227.402 334.446,57.244 c 2.78711,-3.48926 4.5293,-6.97949 3.3418,-10.9121 -1.16113,-4.30273 -4.43457,-7.71777 -8.68555,-9.05664 -1.08105,-0.333984 -2.20508,-0.503906 -3.33594,-0.505859 -3.20801,0.07617 -6.26953,1.35645 -8.57617,3.58789 l -142.033,135.284999 c -11.1719,11.1719 -9.48242,26.0195 1.39258,36.8945 z"/></g></symbol>
+</svg>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-2 publication-title"><span class="pado">PaDO</span>: Bridging Sparse Detection and Dense Occupancy for 3D Panoptic Driving Scene Understanding</h1>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">Hanyoung An<sup>1,*</sup>,</span>
+            <span class="author-block">Sungwoo Park<sup>1,*</sup>,</span>
+            <span class="author-block">Suhyeon Lee<sup>2,†</sup>,</span>
+            <span class="author-block">Hongje Seong<sup>1,†</sup></span>
+          </div>
+          <div class="is-size-6 publication-authors affiliations">
+            <span class="author-block"><sup>1</sup>University of Seoul</span>
+            <span class="author-block"><sup>2</sup>Korea Electronics Technology Institute</span>
+          </div>
+          <div class="is-size-7 publication-notes">
+            <span class="author-block"><sup>*</sup>Equal contribution</span>
+            <span class="author-block"><sup>†</sup>Co-corresponding authors</span>
+          </div>
+          <div class="publication-venue">AAAI 2027</div>
+
+          <div class="publication-links">
+            <!-- The arXiv PDF holds the paper (pp. 1-9) and the supplementary material (pp. 10-20). -->
+            <span class="link-block">
+              <a href="https://arxiv.org/pdf/2612.16394" class="button is-normal is-rounded is-dark">
+                <span class="icon"><svg aria-hidden="true"><use href="#i-pdf"/></svg></span>
+                <span>Paper</span>
+              </a>
+            </span>
+            <span class="link-block">
+              <a href="https://arxiv.org/abs/2612.16394" class="button is-normal is-rounded is-dark">
+                <span class="icon"><svg aria-hidden="true"><use href="#i-arxiv"/></svg></span>
+                <span>arXiv</span>
+              </a>
+            </span>
+            <span class="link-block">
+              <a href="https://github.com/cvlab-uos/PaDO" class="button is-normal is-rounded is-dark">
+                <span class="icon"><svg aria-hidden="true"><use href="#i-github"/></svg></span>
+                <span>Code</span>
+              </a>
+            </span>
+            <!-- TODO: link https://github.com/cvlab-uos/PaDO/releases/tag/weights-v1 once the weights are released. -->
+            <span class="link-block">
+              <a class="button is-normal is-rounded is-dark is-pending" aria-disabled="true">
+                <span class="icon"><svg aria-hidden="true"><use href="#i-cube"/></svg></span>
+                <span>Weights (coming soon)</span>
+              </a>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <video id="teaser" autoplay muted loop playsinline preload="auto"
+             poster="./static/videos/demo_poster.jpg"
+             aria-label="Panoptic occupancy predictions of Panoptic-FlashOcc, SparseOcc, OffsetOcc and PaDO on Occ3D-nuScenes driving scenes">
+        <source src="./static/videos/demo.mp4" type="video/mp4">
+      </video>
+      <h2 class="subtitle has-text-centered">
+        <span class="pado">PaDO</span> couples sparse 3D detection with dense semantic occupancy
+        to predict 3D panoptic occupancy from multi-view cameras.
+      </h2>
+      <div class="key-results">
+        <div class="key-result">
+          <div class="key-value">21.8</div>
+          <div class="key-label">RayPQ at 24 epochs <br>on Occ3D-nuScenes</div>
+        </div>
+        <div class="key-result">
+          <div class="key-value">+24.6%</div>
+          <div class="key-label">over the previous best <br>(+4.3 RayPQ vs. HyGE-Occ)</div>
+        </div>
+        <div class="key-result">
+          <div class="key-value">23.5</div>
+          <div class="key-label">RayPQ with a <br>48-epoch schedule</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="abstract">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Camera-based 3D panoptic occupancy prediction requires both dense scene understanding and consistent
+            foreground instance modeling. Semantic occupancy provides dense scene representations, whereas 3D detection
+            provides sparse but explicit object-level cues. Existing panoptic occupancy methods mainly derive instance
+            cues from occupancy-side representations or combine object-level predictions after separate decoding, while
+            multi-task frameworks do not directly couple the two representations for panoptic prediction.
+          </p>
+          <p>
+            We propose PaDO, which jointly updates detection and occupancy queries through query-level interaction and
+            feeds their shared context back to image features using learnable interaction tokens. An
+            occupancy–detection alignment loss further reduces the mismatch between object-level and voxel-level
+            supervision, allowing object cues to be consistently reflected in dense occupancy representations.
+          </p>
+          <p>
+            Following previous work, we train PaDO for 24 epochs and achieve 21.8 RayPQ on Occ3D-nuScenes,
+            outperforming the previous best by 24.6% while maintaining competitive semantic occupancy and 3D detection
+            performance. With a longer 48-epoch schedule, PaDO reaches 23.5 RayPQ.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="motivation">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Motivation</h2>
+    <div class="content has-text-justified">
+      <p>
+        Existing paradigms let object-level cues interact too little with dense occupancy before the panoptic
+        prediction. <b>Center-guided assignment</b> can over-expand object regions because it has no explicit object
+        extent. <b>Sparse mask decoding</b> can leave objects incomplete because it has limited sparse support.
+        <b>Late fusion</b> can produce artifacts because the separately predicted outputs never interact.
+        PaDO instead couples detection-supervised object queries with dense occupancy queries during decoding.
+      </p>
+    </div>
+    <figure class="paper-figure">
+      <img src="./static/images/fig1_motivation.webp" width="2400" height="1220" loading="lazy"
+           alt="Comparison of three existing paradigms (center-guided assignment, sparse mask decoding, late fusion) and their failure modes, next to PaDO's interaction between occupancy queries, detection queries and tokens">
+      <figcaption>
+        <b>Motivation of PaDO.</b> (a) Existing methods often lack sufficient interaction between dense occupancy and
+        object-level representations, leading to over-expanded object regions, incomplete instances, and fusion
+        artifacts. (b) PaDO couples occupancy and detection queries before panoptic prediction to improve foreground
+        instance consistency.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" id="method">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Method</h2>
+    <figure class="paper-figure">
+      <img src="./static/images/fig2_framework.webp" width="2400" height="1255" loading="lazy"
+           alt="PaDO architecture: occupancy queries, detection queries and interaction tokens are updated by joint self-attention, the tokens refine image features, and an occupancy–detection alignment loss pairs matched queries before panoptic composition">
+      <figcaption>
+        <b>Overall framework of PaDO.</b> Occupancy queries, detection queries, and interaction tokens jointly update
+        query and image features, while the occupancy–detection alignment loss regularizes final-layer foreground
+        representations before panoptic composition.
+      </figcaption>
+    </figure>
+
+    <div class="columns is-multiline method-cards">
+      <div class="column is-half">
+        <div class="method-card">
+          <p class="method-step">①</p>
+          <h3 class="title is-5">Occupancy–Detection–Token Interaction</h3>
+          <p>
+            At each decoder layer, occupancy queries, detection queries, and learnable interaction tokens are
+            concatenated and updated by one self-attention block, so scene-level and object-level information is
+            exchanged during decoding.
+          </p>
+        </div>
+      </div>
+      <div class="column is-half">
+        <div class="method-card">
+          <p class="method-step">②</p>
+          <h3 class="title is-5">Token-Based Image Feature Update</h3>
+          <p>
+            The updated tokens refine current-frame image features through cross-attention. Later decoder layers
+            therefore sample visual features that reflect both the dense scene layout and the foreground objects.
+          </p>
+        </div>
+      </div>
+      <div class="column is-half">
+        <div class="method-card">
+          <p class="method-step">③</p>
+          <h3 class="title is-5">Occupancy–Detection Alignment Loss</h3>
+          <p>
+            Occupancy and detection queries matched to the same ground-truth object are aligned at the feature level
+            (cosine similarity and pairwise similarity structure) and at the semantic level (KL divergence), with the
+            detached detection side as the target.
+          </p>
+        </div>
+      </div>
+      <div class="column is-half">
+        <div class="method-card">
+          <p class="method-step">④</p>
+          <h3 class="title is-5">Panoptic Composition</h3>
+          <p>
+            At inference, PaDO starts from the semantic occupancy prediction, turns each confident 3D box into a soft
+            voxel mask, and assigns instance IDs by confidence-weighted winner selection. Object regions appear only
+            where valid detections support them.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div id="method-video" class="video-block">
+      <h3 class="title is-4 has-text-centered">Method Walkthrough</h3>
+      <video controls playsinline preload="metadata" poster="./static/videos/demo_method_poster.jpg"
+             aria-label="47-second walkthrough of PaDO's query interaction, token-based feature update and panoptic composition">
+        <source src="./static/videos/demo_method.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="results">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Panoptic Occupancy on Occ3D-nuScenes</h2>
+    <div class="content has-text-justified">
+      <p>
+        At 24 epochs, PaDO reaches <b>21.8 RayPQ</b>, 4.3 points (24.6%) above the previous state of the art,
+        HyGE-Occ. Training for 48 epochs raises it to <b>23.5 RayPQ</b>.
+      </p>
+    </div>
+    <div class="table-container">
+      <table class="table is-fullwidth is-hoverable results-table">
+        <thead>
+          <tr>
+            <th>Method</th><th>Backbone</th><th>Input (T×H×W)</th><th class="num">Epoch</th>
+            <th class="num">RayPQ</th><th class="num">RayPQ<sub>1m</sub></th><th class="num">RayPQ<sub>2m</sub></th><th class="num">RayPQ<sub>4m</sub></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>OffsetOcc</td><td>R101</td><td>1×900×1600</td><td class="num">22</td><td class="num">9.4</td><td class="num">6.1</td><td class="num">9.4</td><td class="num">12.7</td></tr>
+          <tr><td>SparseOcc</td><td>R50</td><td>8×256×704</td><td class="num">24</td><td class="num">14.1</td><td class="num">10.2</td><td class="num">14.5</td><td class="num">17.6</td></tr>
+          <tr><td>InstanceBEV</td><td>R50</td><td>8×256×704</td><td class="num">24</td><td class="num">15.3</td><td class="num">–</td><td class="num">–</td><td class="num">–</td></tr>
+          <tr><td>Panoptic-FlashOcc</td><td>R50</td><td>8×256×704</td><td class="num">24</td><td class="num">16.0</td><td class="num">11.9</td><td class="num">16.3</td><td class="num">19.7</td></tr>
+          <tr><td>HyGE-Occ</td><td>R50</td><td>8×256×704</td><td class="num">–</td><td class="num">17.5</td><td class="num">13.1</td><td class="num">17.9</td><td class="num">21.4</td></tr>
+          <tr class="ours"><td>PaDO</td><td>R50</td><td>8×256×704</td><td class="num">24</td><td class="num"><b>21.8</b></td><td class="num">15.7</td><td class="num">22.5</td><td class="num">27.2</td></tr>
+          <tr class="ours"><td>PaDO</td><td>R50</td><td>8×256×704</td><td class="num">48</td><td class="num"><b>23.5</b></td><td class="num"><b>17.5</b></td><td class="num"><b>24.3</b></td><td class="num"><b>28.6</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">
+      Baseline results follow the original papers, except OffsetOcc, which we re-evaluate using the official
+      evaluation protocol. A dash means the value is not reported.
+    </p>
+
+    <h3 class="title is-4 has-text-centered subsection">Underlying Perception</h3>
+    <div class="columns stat-cards">
+      <div class="column">
+        <div class="stat-card">
+          <p class="stat-task">Semantic occupancy</p>
+          <p class="stat-value">37.1 <span>mIoU</span> · 43.3 <span>RayIoU</span></p>
+          <p class="stat-note">Occ3D-nuScenes, 48 epochs. Within 0.9 mIoU and 0.4 RayIoU of the strongest methods
+            without LiDAR depth supervision (ALOcc-3D, SuperOcc).</p>
+        </div>
+      </div>
+      <div class="column">
+        <div class="stat-card">
+          <p class="stat-task">3D object detection</p>
+          <p class="stat-value">42.2 <span>mAP</span> · 50.4 <span>NDS</span></p>
+          <p class="stat-note">nuScenes validation, 24 epochs. Higher mAP than GUIDE (41.0) at the same 256×704 input.</p>
+        </div>
+      </div>
+      <div class="column">
+        <div class="stat-card">
+          <p class="stat-task">Inference speed</p>
+          <p class="stat-value">8.3 <span>FPS</span> · 4.9 <span>FPS</span></p>
+          <p class="stat-note">Single RTX 4090: forward pass only, and with panoptic composition.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="qualitative">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Qualitative Results</h2>
+    <div class="content has-text-justified">
+      <p>
+        Previous methods produce fragmented or incomplete vehicles and fusion artifacts. PaDO produces more complete
+        and consistent objects, separates adjacent pedestrians better, and preserves the surrounding scene structure.
+      </p>
+    </div>
+    <figure class="paper-figure">
+      <img src="./static/images/fig4_qualitative.webp" width="2400" height="670" loading="lazy"
+           alt="Two Occ3D-nuScenes scenes: camera inputs, ground truth, and panoptic occupancy from Panoptic-FlashOcc, SparseOcc, OffsetOcc and PaDO, with failure regions boxed in red and PaDO's corresponding regions in green">
+      <figcaption>
+        <b>Qualitative results on Occ3D-nuScenes.</b> Red boxes indicate representative failure cases of previous
+        methods, and green boxes highlight the corresponding PaDO predictions.
+      </figcaption>
+    </figure>
+
+    <details class="more-results">
+      <summary>More qualitative results (supplementary)</summary>
+      <figure class="paper-figure narrow">
+        <img src="./static/images/supp_vis_5samples.webp" width="2000" height="1639" loading="lazy"
+             alt="Five more Occ3D-nuScenes scenes comparing Panoptic-FlashOcc, SparseOcc, OffsetOcc and PaDO">
+        <figcaption>
+          <b>Additional qualitative results on Occ3D-nuScenes.</b> Red boxes highlight fragmented, incomplete, or
+          over-expanded foreground regions in baseline predictions. Green boxes mark the corresponding regions in the
+          PaDO predictions.
+        </figcaption>
+      </figure>
+      <figure class="paper-figure">
+        <img src="./static/images/supp_det.webp" width="2400" height="1309" loading="lazy"
+             alt="3D boxes predicted by PaDO's detection branch on nuScenes camera images, with ground truth and predictions in bird's-eye view">
+        <figcaption>
+          <b>Qualitative 3D object detection results on the nuScenes validation set.</b> On the BEV plane (right), the
+          ground-truth and predictions are drawn in green and blue boxes respectively.
+        </figcaption>
+      </figure>
+    </details>
+  </div>
+</section>
+
+<section class="section" id="ablation">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Ablation Study</h2>
+    <div class="content has-text-justified">
+      <p>
+        Joint interaction beats a parallel baseline and both one-way variants on all four metrics. The two components
+        are complementary: token-based image feature updating helps objects with weak visual evidence, and the
+        alignment loss improves object boundary consistency. All ablations use 24-epoch training on Occ3D-nuScenes.
+      </p>
+    </div>
+    <div class="columns">
+      <div class="column">
+        <div class="table-container">
+          <table class="table is-fullwidth is-hoverable results-table compact">
+            <caption>Interaction direction</caption>
+            <thead><tr><th>Method</th><th class="num">RayPQ</th><th class="num">mIoU</th><th class="num">mAP</th><th class="num">NDS</th></tr></thead>
+            <tbody>
+              <tr><td>Parallel</td><td class="num">21.5</td><td class="num">35.9</td><td class="num">40.1</td><td class="num">49.6</td></tr>
+              <tr><td>Occ→Det</td><td class="num">21.5</td><td class="num">36.0</td><td class="num">40.2</td><td class="num">49.4</td></tr>
+              <tr><td>Det→Occ</td><td class="num">21.1</td><td class="num">35.6</td><td class="num">40.5</td><td class="num">48.6</td></tr>
+              <tr class="ours"><td>PaDO</td><td class="num"><b>21.8</b></td><td class="num"><b>36.3</b></td><td class="num"><b>42.2</b></td><td class="num"><b>50.4</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="column">
+        <div class="table-container">
+          <table class="table is-fullwidth is-hoverable results-table compact">
+            <caption>Components</caption>
+            <thead><tr><th>Method</th><th class="has-text-centered">Align</th><th class="has-text-centered">Token</th><th class="num">RayPQ</th><th class="num">mIoU</th><th class="num">mAP</th><th class="num">NDS</th></tr></thead>
+            <tbody>
+              <tr><td>Joint baseline</td><td></td><td></td><td class="num">21.3</td><td class="num">35.6</td><td class="num">40.6</td><td class="num">49.6</td></tr>
+              <tr><td>+ Alignment</td><td class="has-text-centered">✓</td><td></td><td class="num">21.3</td><td class="num">35.8</td><td class="num">40.2</td><td class="num">49.5</td></tr>
+              <tr><td>+ Token</td><td></td><td class="has-text-centered">✓</td><td class="num">21.6</td><td class="num">35.7</td><td class="num">41.6</td><td class="num">50.3</td></tr>
+              <tr class="ours"><td>Full PaDO</td><td class="has-text-centered">✓</td><td class="has-text-centered">✓</td><td class="num"><b>21.8</b></td><td class="num"><b>36.3</b></td><td class="num"><b>42.2</b></td><td class="num"><b>50.4</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <figure class="paper-figure">
+      <img src="./static/images/fig3_ablation.webp" width="2400" height="684" loading="lazy"
+           alt="A night-time motorcycle and a row of parked cars predicted by the token-only variant, the alignment-only variant and full PaDO">
+      <figcaption>
+        <b>Qualitative component analysis.</b> Token-based image feature updating helps capture objects with weak
+        visual evidence, while occupancy–detection alignment improves object boundary consistency.
+      </figcaption>
+    </figure>
+
+    <h3 class="title is-4 has-text-centered subsection">Object-Level Analysis</h3>
+    <div class="content has-text-justified">
+      <p>
+        On a common set of ground-truth objects, coupling raises detection recall while keeping occupancy recall
+        comparable. The share of objects that both branches predict correctly in the same frame rises from 36.83% to
+        38.17%, so the two branches give more complementary inputs to panoptic composition.
+      </p>
+    </div>
+    <div class="columns is-centered">
+      <div class="column is-half">
+        <div class="table-container">
+          <table class="table is-fullwidth is-hoverable results-table compact">
+            <caption>Object-level recall (%)</caption>
+            <thead><tr><th>Method</th><th class="num">Det.</th><th class="num">Occ.</th><th class="num">Det. &amp; Occ.</th></tr></thead>
+            <tbody>
+              <tr><td>Parallel</td><td class="num">64.84</td><td class="num">40.86</td><td class="num">36.83</td></tr>
+              <tr class="ours"><td>PaDO</td><td class="num"><b>68.71</b></td><td class="num"><b>40.99</b></td><td class="num"><b>38.17</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="title is-4 has-text-centered subsection">Bidirectional Query Attention</h3>
+    <figure class="paper-figure narrow">
+      <img src="./static/images/supp_attention.webp" width="2000" height="1663" loading="lazy"
+           alt="Camera views, ground-truth BEV occupancy, and occupancy-to-detection and detection-to-occupancy attention maps concentrated around the target object">
+      <figcaption>
+        <b>Bidirectional attention between occupancy and detection queries in BEV.</b> The star indicates the source
+        query, and the dashed box denotes the target ground-truth object. In both directions, high attention weights
+        concentrate around the corresponding object, showing object-level information exchange between the two
+        branches.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" id="carlaocc">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Generalization to PanoBench-CarlaOcc</h2>
+    <div class="content has-text-justified">
+      <p>
+        We evaluate on the 12,000 surround-view validation frames of the simulated PanoBench-CarlaOcc benchmark.
+        Applied <b>zero-shot</b> with its Occ3D-nuScenes checkpoint, PaDO achieves the highest mIoU and mean RayPQ.
+        Trained <b>in-domain</b>, it outperforms SparseOcc by 6.9, 8.1, and 7.9 RayPQ at 1, 2, and 4&nbsp;m.
+      </p>
+    </div>
+    <div class="columns">
+      <div class="column">
+        <div class="table-container">
+          <table class="table is-fullwidth is-hoverable results-table compact">
+            <caption>Zero-shot (Occ3D-nuScenes → CarlaOcc)</caption>
+            <thead>
+              <tr><th rowspan="2">Method</th><th rowspan="2" class="num">mIoU</th><th colspan="4" class="has-text-centered">RayPQ</th></tr>
+              <tr><th class="num">Mean</th><th class="num">1m</th><th class="num">2m</th><th class="num">4m</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>SparseOcc</td><td class="num">15.91</td><td class="num">14.64</td><td class="num">10.98</td><td class="num">14.85</td><td class="num">18.09</td></tr>
+              <tr><td>Panoptic-FlashOcc</td><td class="num">10.89</td><td class="num">4.81</td><td class="num">2.96</td><td class="num">4.53</td><td class="num">6.95</td></tr>
+              <tr class="ours"><td>PaDO</td><td class="num"><b>21.04</b></td><td class="num"><b>19.04</b></td><td class="num"><b>13.99</b></td><td class="num"><b>19.33</b></td><td class="num"><b>23.80</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="column">
+        <div class="table-container">
+          <table class="table is-fullwidth is-hoverable results-table compact">
+            <caption>In-domain (0.4&nbsp;m voxels)</caption>
+            <thead>
+              <tr><th rowspan="2">Method</th><th rowspan="2" class="num">IoU</th><th rowspan="2" class="num">mIoU</th><th colspan="3" class="has-text-centered">RayPQ</th></tr>
+              <tr><th class="num">1m</th><th class="num">2m</th><th class="num">4m</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>SparseOcc</td><td class="num">68.5</td><td class="num">41.7</td><td class="num">36.5</td><td class="num">41.7</td><td class="num">44.1</td></tr>
+              <tr><td>Panoptic-FlashOcc</td><td class="num">73.8</td><td class="num">40.9</td><td class="num">30.6</td><td class="num">34.8</td><td class="num">36.8</td></tr>
+              <tr class="ours"><td>PaDO</td><td class="num"><b>79.97</b></td><td class="num"><b>46.54</b></td><td class="num"><b>43.44</b></td><td class="num"><b>49.84</b></td><td class="num"><b>51.99</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">In-domain baseline results are taken from PanoBench.</p>
+      </div>
+    </div>
+
+    <div class="columns">
+      <div class="column">
+        <figure class="paper-figure">
+          <img src="./static/images/supp_carla_zeroshot.webp" width="1081" height="750" loading="lazy"
+               alt="Zero-shot predictions of SparseOcc, Panoptic-FlashOcc and PaDO on four CarlaOcc scenes">
+          <figcaption><b>Zero-shot predictions</b> on four PanoBench-CarlaOcc validation scenes using models trained on
+            Occ3D-nuScenes.</figcaption>
+        </figure>
+      </div>
+      <div class="column">
+        <figure class="paper-figure">
+          <img src="./static/images/supp_carla_comp.webp" width="2000" height="1725" loading="lazy"
+               alt="In-domain CarlaOcc predictions of SparseOcc, Panoptic-FlashOcc and PaDO, with missed objects boxed in red and PaDO's results in green">
+          <figcaption><b>In-domain comparison</b> on PanoBench-CarlaOcc. PaDO produces more complete object regions and
+            better preserves object geometry.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <div class="bibtex-header">
+      <h2 class="title is-3">BibTeX</h2>
+      <button class="button is-small is-rounded copy-button" type="button" data-copy-target="bibtex-code">
+        <span class="icon is-small"><svg aria-hidden="true"><use href="#i-copy"/></svg></span>
+        <span class="copy-label">Copy</span>
+      </button>
+    </div>
+    <pre><code id="bibtex-code">@inproceedings{an2027pado,
+  title     = {{PaDO}: Bridging Sparse Detection and Dense Occupancy for {3D} Panoptic Driving Scene Understanding},
+  author    = {An, Hanyoung and Park, Sungwoo and Lee, Suhyeon and Seong, Hongje},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}</code></pre>
+  </div>
+</section>
+
+<section class="section" id="acknowledgments">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-4">Acknowledgments</h2>
+    <p class="is-size-7-mobile">
+      This work was supported by the National Research Foundation of Korea (NRF) grant funded by the Korea government
+      (MSIT) (RS-2026-25481939). The authors acknowledge the Urban Big data and AI Institute of the University of Seoul
+      supercomputing resources (<a href="http://ubai.uos.ac.kr">http://ubai.uos.ac.kr</a>) made available for
+      conducting the research reported in this paper.
+    </p>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content has-text-centered">
+          <p>
+            This website is adapted from the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>
+            project page and is licensed under a
+            <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">Creative Commons
+            Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.copy-button').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var text = document.getElementById(button.dataset.copyTarget).textContent;
+      var label = button.querySelector('.copy-label');
+      navigator.clipboard.writeText(text).then(function () {
+        label.textContent = 'Copied';
+        setTimeout(function () { label.textContent = 'Copy'; }, 1500);
+      }, function () {
+        label.textContent = 'Select and copy';
+      });
+    });
+  });
+</script>
+</body>
+</html>
