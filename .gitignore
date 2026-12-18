@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+build/
+dist/
+/ckpts
+/data
+/work_dirs/
+/test/
+/wandb/
+*.pth
+.vscode/
+.idea/
+.DS_Store
