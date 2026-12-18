@@ -11,7 +11,7 @@
   <meta property="og:title" content="PaDO: Bridging Sparse Detection and Dense Occupancy for 3D Panoptic Driving Scene Understanding">
   <meta property="og:description" content="Camera-based 3D panoptic occupancy prediction via detection–occupancy interaction. 21.8 RayPQ on Occ3D-nuScenes at 24 epochs. AAAI 2027.">
   <meta property="og:url" content="https://cvlab-uos.github.io/PaDO/">
-  <meta property="og:image" content="https://cvlab-uos.github.io/PaDO/static/videos/demo_poster.jpg">
+  <meta property="og:image" content="https://cvlab-uos.github.io/PaDO/static/videos/pado_overview_poster.jpg">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -91,11 +91,20 @@
 <section class="hero teaser">
   <div class="container is-max-desktop">
     <div class="hero-body">
-      <video id="teaser" autoplay muted loop playsinline preload="auto"
-             poster="./static/videos/demo_poster.jpg"
-             aria-label="Panoptic occupancy predictions of Panoptic-FlashOcc, SparseOcc, OffsetOcc and PaDO on Occ3D-nuScenes driving scenes">
-        <source src="./static/videos/demo.mp4" type="video/mp4">
+      <video id="teaser" autoplay muted loop playsinline controls preload="auto"
+             poster="./static/videos/pado_overview_poster.jpg"
+             aria-label="Animated overview of PaDO: motivation, framework, the four components, and results">
+        <source src="./static/videos/pado_overview.mp4" type="video/mp4">
       </video>
+      <div class="chapter-nav" role="group" aria-label="Video chapters">
+        <button type="button" data-t="0">Motivation</button>
+        <button type="button" data-t="21.5">Framework</button>
+        <button type="button" data-t="24.5">&#9312; Interaction</button>
+        <button type="button" data-t="38.3">&#9313; Feature Update</button>
+        <button type="button" data-t="50.5">&#9314; Alignment</button>
+        <button type="button" data-t="63.6">&#9315; Panoptic</button>
+        <button type="button" data-t="71.5">Results</button>
+      </div>
       <h2 class="subtitle has-text-centered">
         <span class="pado">PaDO</span> couples sparse 3D detection with dense semantic occupancy
         to predict 3D panoptic occupancy from multi-view cameras.
@@ -232,15 +241,9 @@
       </div>
     </div>
 
-    <div id="method-video" class="video-block">
-      <h3 class="title is-4 has-text-centered">Method Walkthrough</h3>
-      <video controls playsinline preload="metadata" poster="./static/videos/demo_method_poster.jpg"
-             aria-label="47-second walkthrough of PaDO's query interaction, token-based feature update and panoptic composition">
-        <source src="./static/videos/demo_method.mp4" type="video/mp4">
-      </video>
-    </div>
   </div>
 </section>
+
 
 <section class="section" id="results">
   <div class="container is-max-desktop">
@@ -312,6 +315,18 @@
         and consistent objects, separates adjacent pedestrians better, and preserves the surrounding scene structure.
       </p>
     </div>
+    <figure class="demo-video">
+      <video autoplay muted loop playsinline controls preload="metadata"
+             poster="./static/videos/comparison_poster.jpg"
+             aria-label="Panoptic-FlashOcc, SparseOcc, OffsetOcc and PaDO on the same Occ3D-nuScenes driving sequence">
+        <source src="./static/videos/comparison.mp4" type="video/mp4">
+      </video>
+      <figcaption>
+        <b>Comparison with previous methods on an Occ3D-nuScenes sequence.</b> Panoptic-FlashOcc, SparseOcc, OffsetOcc
+        and <span class="pado">PaDO</span> (bottom right). Red boxes mark merged, sparse or incomplete objects; green
+        boxes mark the corresponding PaDO predictions.
+      </figcaption>
+    </figure>
     <figure class="paper-figure">
       <img src="./static/images/fig4_qualitative.webp" width="2400" height="670" loading="lazy"
            alt="Two Occ3D-nuScenes scenes: camera inputs, ground truth, and panoptic occupancy from Panoptic-FlashOcc, SparseOcc, OffsetOcc and PaDO, with failure regions boxed in red and PaDO's corresponding regions in green">
@@ -546,6 +561,23 @@
 </footer>
 
 <script>
+  (function () {
+    var v = document.getElementById('teaser');
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.chapter-nav button'));
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        v.currentTime = parseFloat(b.dataset.t);
+        v.play();
+      });
+    });
+    v.addEventListener('timeupdate', function () {
+      var cur = 0;
+      buttons.forEach(function (b, i) { if (v.currentTime >= parseFloat(b.dataset.t) - 0.05) cur = i; });
+      buttons.forEach(function (b, i) { b.classList.toggle('is-current', i === cur); });
+    });
+
+  })();
+
   document.querySelectorAll('.copy-button').forEach(function (button) {
     button.addEventListener('click', function () {
       var text = document.getElementById(button.dataset.copyTarget).textContent;
